@@ -11,8 +11,10 @@
   } catch (_) { /* the key in the address is enough */ }
   const module = document.body.dataset.module;
 
+  // keyed is the headers of a call to Axon's own server.
+  function keyed(headers) { return Object.assign({ "X-Axon-Key": key || "" }, headers); }
   async function api(path, body) {
-    const opts = { method: body === undefined ? "GET" : "POST", headers: { "X-Axon-Key": key || "" } };
+    const opts = { method: body === undefined ? "GET" : "POST", headers: keyed() };
     if (body !== undefined) {
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(body);
@@ -24,16 +26,17 @@
   }
 
   // The frame: the title strip moves the window, x or Esc puts it away.
+  function hide() { api("/api/intel/window", { module, cmd: "hide" }).catch(() => {}); }
   document.addEventListener("mousedown", (e) => {
-    if (e.button !== 0 || !e.target.closest(".win-head") || e.target.closest("button")) return;
+    if (e.button !== 0 || !e.target.closest(".win-head") || e.target.closest("button, label, input, a, [role='group']")) return;
     e.preventDefault();
     api("/api/intel/window", { module, cmd: "drag" }).catch(() => {});
   });
   document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-close]")) api("/api/intel/window", { module, cmd: "hide" }).catch(() => {});
+    if (e.target.closest("[data-close]")) hide();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") api("/api/intel/window", { module, cmd: "hide" }).catch(() => {});
+    if (e.key === "Escape") hide();
   });
 
   // The bus: what one window does, the others follow.
@@ -50,25 +53,23 @@
     api("/api/intel/open", { module: "report", report: r.report }).catch(() => {});
   }
 
-  // Security as the game shows it, in its own colours.
-  const SEC_COLOURS = ["#f00000", "#d73000", "#f04800", "#f06000", "#d77700", "#efef00", "#8fef2f", "#00f000", "#00ef47", "#48f0c0", "#2fefef"];
-  function secRounded(s) { let r = Math.round(s * 10) / 10; if (s > 0 && s < 0.05) r = 0.1; return r; }
-  function secTier(s) { const r = secRounded(s); return r <= 0 ? 0 : Math.round(r * 10); }
-  function secText(s) { const r = secRounded(s); return (r === 0 ? 0 : r).toFixed(1); }
-  function secColour(tier) { return SEC_COLOURS[Math.max(0, Math.min(10, tier | 0))]; }
-  function secEl(text, tier) {
-    const e = document.createElement("span");
-    e.className = "sec";
-    e.textContent = text;
-    e.style.color = secColour(tier);
-    return e;
-  }
+  // Security status in the site's steps (theme.css, .sec-N).
+  function secEl(text, tier) { return el("span", "sec sec-" + Math.max(0, Math.min(10, tier | 0)), text); }
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text !== undefined && text !== null) e.textContent = text;
     return e;
+  }
+  // tick is the mark of a system called clear.
+  function tick() {
+    const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+    s.setAttribute("viewBox", "0 0 20 20");
+    s.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", "M4 10.5l4 4 8-9");
+    s.appendChild(p);
+    return s;
   }
   function eveTime(sec) {
     const d = new Date(sec * 1000);
@@ -95,7 +96,7 @@
   function prefs() {
     let p = {};
     try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {}; } catch (_) { /* defaults */ }
-    return { alpha: typeof p.alpha === "number" ? p.alpha : 0.72, locked: !!p.locked, configure: !!p.configure };
+    return { alpha: typeof p.alpha === "number" ? p.alpha : 0.78, locked: !!p.locked, configure: !!p.configure };
   }
   function applyPrefs(p) {
     const root = document.documentElement;
@@ -120,5 +121,5 @@
   on((m) => { if (m.type === "who" && document.visibilityState === "visible") presence(); });
   presence();
 
-  window.Intel = { module, api, send, on, openReport, secTier, secText, secColour, secEl, el, eveTime, ago, every, prefs, setPrefs };
+  window.Intel = { module, api, keyed, hide, send, on, openReport, secEl, tick, el, eveTime, ago, every, prefs, setPrefs };
 })();

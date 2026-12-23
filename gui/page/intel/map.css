@@ -1,35 +1,70 @@
-/* The Map window (map.js): the canvas fills the window under its
-   title strip. */
-.map-body { position: relative; overflow: hidden; }
-#map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
-#map.dragging { cursor: grabbing; }
-.map-status { position: absolute; inset: auto 0 0 0; margin: 0; padding: 0.4rem 0.6rem; color: var(--dim); font-size: 11px; pointer-events: none; }
+/* The Map window: the site's map (site/map.css) fitted to a small
+   window over the game. Two slim rows, then the map, on the window's
+   own see-through ground. */
 
-/* The hover card: the system, and its reports. */
-.map-tip {
-  position: absolute;
-  z-index: 2;
-  min-width: 160px;
-  max-width: 280px;
-  padding: 0.4rem 0.55rem;
-  background: rgba(10, 12, 14, 0.94);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  pointer-events: none;
-  font-size: 12px;
-}
-.tip-head { padding-bottom: 0.25rem; margin-bottom: 0.25rem; border-bottom: 1px solid var(--rule); }
-.tip-row { display: flex; flex-direction: column; padding: 0.15rem 0; }
-.tip-sub { color: var(--dim); font-size: 11px; }
-.tip-none { color: var(--dim); font-size: 11px; }
+.win.map { border: 0; border-radius: 0; background: var(--ground); font-size: 13px; }
+.win.map .win-title { flex: none; }
 
-/* The layer tabs, in the title strip, as the client's small tabs. */
-.map-layers { display: flex; gap: 1px; margin-left: auto; }
-.map-layers button {
-  padding: 0 0.45rem; height: 20px;
-  color: var(--dim); background: none; border: 0; cursor: pointer;
-  font: 600 11px var(--ui); letter-spacing: 0.06em; text-transform: uppercase;
+/* --- The title strip: where you are, the view, the zoom --- */
+.win-head .map-crumbs { flex: 1 1 0; min-width: 0; overflow: hidden; font-size: 14px; }
+.win-head .map-tools { flex: none; order: 0; gap: 0.25rem; }
+.win-head .map-zoom { flex: none; order: 0; margin: 0; gap: 0; }
+.win-head :is(.map-zoom .btn, .map-data-btn, .map-intel-toggle) {
+  min-width: 0;
+  min-height: 20px;
+  height: 20px;
+  padding: 0 0.45rem;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--muted-2);
+  font: 600 12px/1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-.map-layers button:hover { color: var(--bright); background: var(--hover); }
-.map-layers button[aria-checked="true"] { color: var(--bright); box-shadow: inset 0 -2px 0 var(--accent); }
-.map-legend { position: absolute; left: 0.6rem; bottom: 0.4rem; margin: 0; color: var(--dim); font: 600 11px var(--ui); letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
-.tip-layer { color: var(--text); font-size: 11px; padding-top: 0.15rem; }
+.win-head :is(.map-zoom .btn, .map-data-btn, .map-intel-toggle):hover { background: var(--row-hover); color: var(--text-bright); }
+.win-head .map-zoom .btn + .btn { margin: 0; }
+.win-head .map-intel-toggle[aria-pressed="true"] { color: var(--map-intel); }
+.win-head .map-data-menu { z-index: 9; }
+
+/* --- Find, and the layers in one row that scrolls --- */
+.win .map-bar { flex: none; flex-wrap: nowrap; gap: 0.4rem; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--rule); background: none; }
+.win .map-find { order: 0; flex: 0 1 9.5rem; min-width: 6rem; margin: 0; }
+.win .map-find-list { right: auto; min-width: 15rem; }
+.win .map-layers { order: 1; flex: 1 1 0; min-width: 0; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent); }
+.win .map-layers button { padding: 0.2rem 0.5rem; border-color: transparent; background: none; font: 600 12px/1 var(--font-display); }
+.win .map-layers button[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+/* --- The map --- */
+.win .map-stage { flex: 1; height: auto; min-height: 0; background: none; }
+.win :is(.map-legend, .map-layer-legend) { left: 0.4rem; bottom: 0.4rem; padding: 0.3rem 0.45rem; }
+.win .map-share { right: 0.4rem; bottom: 0.4rem; }
+
+/* The live layers' key in one line, not a list over the map. */
+.win .map-layer-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.7rem; max-width: calc(100% - 3rem); }
+.win .map-layer-legend[hidden] { display: none; }
+.win .map-layer-title { margin: 0 !important; }
+.win .map-heat { flex: 1; }
+
+/* What only a page of the site can do. */
+.win :is(.map-mark, [data-map-shot], [data-map-full], [data-map-scan], .map-route-actions, .map-view-menu .map-data-note) { display: none; }
+
+/* --- A picked system: its name, a camp on it and what to do with it;
+   the rest on More --- */
+.win .map-card { padding: 0.5rem 0.7rem 0.6rem; }
+.win .map-card-name { margin-bottom: 0.1rem; font: 600 18px/1.2 var(--font-body); }
+.win .map-card-route { gap: 0.3rem; }
+.win .map-card-toggle { margin-left: auto; }
+.win:not(.card-open) .map-card > :not(.map-card-close, .map-card-name, .map-card-where, .map-card-camp, .map-card-route) { display: none; }
+.win .map-route { padding: 0.5rem 0.7rem 0.6rem; }
+
+/* A small window keeps the map and drops what can be done without. */
+@container map (max-width: 36rem) {
+  .win .map-legend { display: none; }
+}
+@container map (max-width: 30rem) {
+  .win-head .map-tools { display: none; }
+}
+@container map (max-width: 22rem) {
+  .win-head .map-zoom, .win .map-share { display: none; }
+}
