@@ -1,8 +1,8 @@
 // The Report window (intel.go): one report broken down, the site's
-// workbench drawn as the game draws an info window. The verdict comes
-// first (how many, what, where, how fresh), then the hulls on scan,
-// the pilots in local, what changed since the report before, and the
-// system's gates. A section the report has no data for is left out.
+// workbench in one window. The verdict comes first and largest (where,
+// how fresh, how many, on grid, their logistics), then the hulls on
+// scan, the pilots in local, what changed since the report before, the
+// gang, the system's gates, and who reported it. A section the report has no data for is left out.
 (function () {
   "use strict";
   const I = window.Intel;
@@ -19,7 +19,7 @@
   function table(head, rows) {
     const t = I.el("table", "r-table");
     const tr = I.el("tr");
-    head.forEach((h) => { const th = I.el("th", h.num ? "num" : "", h.text); tr.appendChild(th); });
+    head.forEach((h) => { const th = I.el("th", (h.num ? "num" : "") + (h.wide ? " wide" : ""), h.text); tr.appendChild(th); });
     const thead = I.el("thead");
     thead.appendChild(tr);
     t.appendChild(thead);
@@ -27,7 +27,7 @@
     rows.forEach((cells) => {
       const r = I.el("tr");
       cells.forEach((c, i) => {
-        const td = I.el("td", (head[i].num ? "num" : "") + (c && c.dim ? " dim" : ""));
+        const td = I.el("td", (head[i].num ? "num" : "") + (head[i].wide ? " wide" : "") + (c && c.dim ? " dim" : ""));
         if (c && c.node) td.appendChild(c.node); else td.textContent = c && c.text !== undefined ? c.text : c;
         r.appendChild(td);
       });
@@ -40,40 +40,30 @@
   function render(v) {
     body.textContent = "";
     document.title = v.SysName ? v.SysName + " report" : "Report";
-    document.getElementById("title").textContent = v.Snapshot || "Report";
-    document.getElementById("when").textContent = v.Ago || "";
+    document.getElementById("when").textContent = v.KindLabel || "";
     if (v.Error) { body.appendChild(I.el("p", "problem", v.Error)); return; }
 
-    // The verdict.
+    // The verdict: where and how old, then how many.
+    const top = I.el("div", "r-top"), place = I.el("span", "where");
+    if (v.SysName) place.append(I.el("span", "sys", v.SysName), I.secEl(v.SecText, v.SecTier));
+    if (v.SysLine) place.appendChild(I.el("span", "r-psub", v.SysLine));
+    top.append(place, I.el("span", "age", v.Ago || ""));
+    body.appendChild(top);
     const vd = I.el("div", "r-verdict");
     if (v.HasCounts) vd.appendChild(fig(v.Hostile, v.Hostile === 1 ? "hostile" : "hostiles", v.Hostile > 0));
-    if (v.Hulls) vd.appendChild(fig(v.Hulls, (v.Hulls === 1 ? "ship" : "ships") + (v.HasDScan ? ", " + v.OnGrid + " on grid" : "")));
+    if (v.Hulls) vd.appendChild(fig(v.Hulls, v.Hulls === 1 ? "ship" : "ships"));
+    if (v.Hulls && v.HasDScan) vd.appendChild(fig(v.OnGrid, "on grid"));
+    const logi = (v.Types || []).reduce((n, h) => n + (h.Role === "Logistics" ? h.N : 0), 0);
+    if (logi) vd.appendChild(fig(logi, "logistics"));
     if (v.PilotsN) vd.appendChild(fig(v.PilotsN, "in local"));
-    const where = I.el("span", "r-where");
-    if (v.KindLabel) where.appendChild(I.el("span", "tag" + (v.KindTone === "loss" ? " hostile" : v.KindTone === "kill" ? " calm" : ""), v.KindLabel));
-    if (v.SysName) {
-      const s = I.el("span");
-      s.appendChild(I.secEl(v.SecText, v.SecTier));
-      s.appendChild(I.el("span", "sys", v.SysName));
-      where.appendChild(s);
-    }
-    vd.appendChild(where);
-    body.appendChild(vd);
+    if (vd.children.length) body.appendChild(vd);
     if (v.Headline) body.appendChild(I.el("div", "r-line", v.Headline));
-    const meta = [v.Reporter ? "Reported by " + v.Reporter : "", v.ChannelName, v.SysLine].filter(Boolean).join("  ·  ");
-    if (meta) body.appendChild(I.el("div", "r-meta", meta));
-    if (v.GangTracked) {
-      const g = I.el("div", "r-gang");
-      g.appendChild(I.el("div", "", (v.GangStale ? "Gang gone quiet" : "Tracked gang") + (v.GangComp ? "  ·  " + v.GangComp : "")));
-      g.appendChild(I.el("div", "r-psub", [v.GangSeen, v.GangConf ? "confidence " + v.GangConf + "%" : "", v.GangTrail ? "sighted in " + v.GangTrail : ""].filter(Boolean).join("  ·  ")));
-      body.appendChild(g);
-    }
 
     // The hulls on scan.
     if (v.HasDScan && v.Types && v.Types.length) {
       body.appendChild(cap("On scan" + (v.Doctrine ? "  ·  " + v.Doctrine : "")));
       body.appendChild(table(
-        [{ text: "Hull" }, { text: "Class" }, { text: "Count", num: true }, { text: "On grid", num: true }, { text: "Range" }],
+        [{ text: "Hull" }, { text: "Class", wide: true }, { text: "Count", num: true }, { text: "On grid", num: true }, { text: "Range", wide: true }],
         v.Types.map((h) => [h.Name, { text: h.Role || h.Class, dim: true }, h.N, h.Grid, { text: h.Range, dim: true }])));
     } else if (v.Roles && v.Roles.length) {
       body.appendChild(cap("Hull roles"));
@@ -119,6 +109,14 @@
       });
     }
 
+    // The gang it belongs to, when the site is following one.
+    if (v.GangTracked) {
+      const g = I.el("div", "r-gang");
+      g.appendChild(I.el("div", "", (v.GangStale ? "Gang gone quiet" : "Tracked gang") + (v.GangComp ? "  ·  " + v.GangComp : "")));
+      g.appendChild(I.el("div", "r-psub", [v.GangSeen, v.GangConf ? "confidence " + v.GangConf + "%" : "", v.GangTrail ? "sighted in " + v.GangTrail : ""].filter(Boolean).join("  ·  ")));
+      body.appendChild(g);
+    }
+
     // The gates.
     if (v.Gates && v.Gates.length) {
       body.appendChild(cap("Gates"));
@@ -131,6 +129,10 @@
           return [{ node: s }, { text: g.Region, dim: true }, g.HasStats ? g.Jumps : "", g.HasStats ? g.Ship + " / " + g.Pod : ""];
         })));
     }
+
+    // Who said so.
+    const meta = [v.Reporter ? "Reported by " + v.Reporter : "", v.ChannelName].filter(Boolean).join(", ");
+    if (meta) body.appendChild(I.el("p", "r-meta", meta));
   }
 
   async function load() {

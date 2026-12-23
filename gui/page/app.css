@@ -1,48 +1,23 @@
-/* Axon's settings page, in EveSynapse's look: the ember-on-near-black
-   palette, glass cards with gold headings, Rajdhani capitals over
-   Saira Semi Condensed text. Values follow the site's style.css. */
-
-@font-face { font-family: "Rajdhani"; font-weight: 600; font-display: swap; src: url("/fonts/rajdhani-600.woff2") format("woff2"); }
-@font-face { font-family: "Rajdhani"; font-weight: 700; font-display: swap; src: url("/fonts/rajdhani-700.woff2") format("woff2"); }
-@font-face { font-family: "Saira Semi Condensed"; font-weight: 400; font-display: swap; src: url("/fonts/saira-sc-400.woff2") format("woff2"); }
-@font-face { font-family: "Saira Semi Condensed"; font-weight: 600; font-display: swap; src: url("/fonts/saira-sc-600.woff2") format("woff2"); }
+/* Axon's settings page, in EveSynapse's look (theme.css): panels on
+   near-black, gold headings in Rajdhani capitals, one orange action. */
 
 :root {
   color-scheme: dark;
   --control-h: 1.9rem;
-  --r: 0.5rem;
-  --text: #faf3e6;
-  --text-bright: #fff6e6;
-  --accent: #ff6a1a;
-  --success: #ffb84d;
-  --danger: #c62f10;
-  --gold: #ffd27a;
-  --muted: #b39a7d;
-  --note: #c9a06a;
-  --panel: #1a120b;
-  --glass: color-mix(in srgb, var(--panel) 78%, transparent);
-  --glass-edge: color-mix(in srgb, var(--accent) 24%, transparent);
-  --row-alt: rgba(255, 255, 255, 0.03);
-  --input-bg: rgba(18, 12, 8, 0.45);
+  --r: 0.35rem;
 }
-
-* { box-sizing: border-box; }
 
 body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
-  background:
-    radial-gradient(ellipse 70% 55% at 85% -10%, rgba(255, 106, 26, 0.22), transparent 70%),
-    radial-gradient(ellipse 60% 50% at -10% 110%, rgba(214, 60, 20, 0.16), transparent 70%),
-    #0d0503;
-  background-attachment: fixed;
-  font: 13px/1.4 "Saira Semi Condensed", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  background: #08090a;
+  font: 13.5px/1.4 var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
 
 h2, .wordmark, .btn, th, .pill, label[for] {
-  font-family: "Rajdhani", "Segoe UI", sans-serif;
+  font-family: var(--font-display);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -60,12 +35,11 @@ header {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #140b06;
-  border-bottom: 1px solid rgba(255, 110, 0, 0.18);
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+  background: #0b0c0d;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 .topbar { padding: 0.4rem 1rem; display: flex; align-items: center; gap: 0.6rem; }
-.topbar .sep { width: 1px; align-self: stretch; margin: 0.15rem 0.2rem; background: rgba(255, 110, 0, 0.18); }
+.topbar .sep { width: 1px; align-self: stretch; margin: 0.15rem 0.2rem; background: var(--box-edge); }
 
 /* In Axon's own window (no title bar of the system's) the top bar is
    the title bar: dragged to move the window, with its buttons at the
@@ -83,7 +57,7 @@ body.frameless .topbar { padding-right: 0; }
   place-items: center;
 }
 .winctl svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.1; }
-.winctl button:hover { background: rgba(255, 140, 50, 0.12); color: var(--text-bright); }
+.winctl button:hover { background: var(--row-hover); color: var(--text-bright); }
 .winctl button.close:hover { background: var(--danger); color: #fff3ec; }
 .winctl button:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; }
@@ -92,20 +66,17 @@ body.frameless .topbar { padding-right: 0; }
   font-size: 1.3rem;
   font-weight: 700;
   letter-spacing: 0.14em;
-  background: linear-gradient(90deg, #ffd27a 0%, #ff6a1a 50%, #d63c14 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text-bright);
 }
 
 .pill {
   font-size: 0.78rem;
   padding: 0.1rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--r);
   border: 1px solid var(--glass-edge);
   color: var(--muted);
 }
-.pill.on { color: #2a1302; background: linear-gradient(to bottom, #ffb84d, #ff6a1a); border-color: transparent; }
+.pill.on { color: var(--clear); border-color: color-mix(in srgb, var(--clear) 55%, transparent); }
 .pill.on::before { content: "● "; }
 .pill.bad { color: #fff3ec; background: var(--danger); border-color: transparent; }
 
@@ -136,16 +107,15 @@ main.app label[for] { margin-top: 0.45rem; }
 .card > p.muted { margin: 0.35rem 0 0; }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: rgba(255, 106, 26, 0.22); border-radius: 5px; border: 2px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 106, 26, 0.4); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 5px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.28); }
 ::-webkit-scrollbar-track { background: transparent; }
 
 .card {
-  background: var(--glass);
-  border: 1px solid var(--glass-edge);
+  background: var(--panel);
+  border: 1px solid var(--box-edge);
   border-radius: var(--r);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(24px) saturate(0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 14px rgba(0, 0, 0, 0.45);
   padding: 0.85rem 1rem 1rem;
 }
 .card > h2:first-child {
@@ -153,13 +123,13 @@ main.app label[for] { margin-top: 0.45rem; }
   padding: 0.55rem 1rem;
   font-size: 1rem;
   color: var(--success);
-  background: rgba(10, 7, 4, 0.55);
-  border-bottom: 1px solid rgba(255, 110, 0, 0.15);
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid var(--box-edge);
   border-radius: var(--r) var(--r) 0 0;
 }
 .hint { margin: 0 0 0.6rem; color: var(--muted); }
-.note { margin: 0.6rem 0 0; color: var(--note); }
-.note.bad { color: #ff8a6a; }
+.note { margin: 0.6rem 0 0; color: var(--gold); }
+.note.bad { color: var(--hostile); }
 
 label[for] { display: block; margin: 0.6rem 0 0.25rem; font-size: 0.8rem; color: var(--muted); }
 .row { display: flex; gap: 0.4rem; align-items: center; margin: 0.4rem 0; flex-wrap: wrap; }
@@ -172,49 +142,24 @@ input[type="text"], input[type="password"], input[type="number"], select, textar
   font: inherit;
   color: var(--text);
   background: var(--input-bg);
-  border: 1px solid var(--glass-edge);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--r);
 }
 textarea { font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin: 0.4rem 0; resize: vertical; }
 select option { background: var(--panel); color: var(--text); }
-input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 8px rgba(255, 106, 26, 0.35); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
 input[type="checkbox"] { accent-color: var(--accent); }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--control-h);
-  padding: 0.2rem 0.85rem;
-  font-size: 0.9rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: #2a1302;
-  background: linear-gradient(to bottom, #ffb84d, #ff6a1a 55%, #e04e12) padding-box,
-    linear-gradient(135deg, #ffd27a, #ff6a1a 50%, #a12808) border-box;
-  border: 1px solid transparent;
-  border-radius: var(--r);
-  text-shadow: 0 1px 0 rgba(255, 214, 150, 0.35);
-  cursor: pointer;
-}
-.btn:hover:not(:disabled) {
-  color: var(--text-bright);
-  background: linear-gradient(to bottom, #ff6a1a, #d63c14 60%, #a12808) padding-box,
-    linear-gradient(135deg, #ffd27a, #ff6a1a 50%, #a12808) border-box;
-}
-.btn.ghost { color: var(--success); background: rgba(255, 255, 255, 0.03); border-color: var(--glass-edge); text-shadow: none; }
-.btn.ghost:hover:not(:disabled) { color: var(--text-bright); background: rgba(255, 140, 50, 0.09); }
-.btn.danger { color: #fff3ec; text-shadow: none;
-  background: linear-gradient(to bottom, #e8664a, #c62f10 55%, #8f1d06) padding-box,
-    linear-gradient(135deg, #ffb09a, #c62f10 50%, #6b1604) border-box; }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn:focus-visible, a:focus-visible, summary:focus-visible { outline: none; box-shadow: 0 0 8px rgba(255, 106, 26, 0.55); }
+.btn { padding: 0.2rem 0.85rem; font-size: 0.9rem; white-space: nowrap; }
+.btn.ghost { background: var(--raise); border-color: rgba(255, 255, 255, 0.16); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--accent); background: var(--raise); }
+.btn.danger { border-color: color-mix(in srgb, var(--danger) 60%, transparent); background: color-mix(in srgb, var(--danger) 24%, var(--raise)); }
 
 details { margin-top: 0.5rem; }
 summary { cursor: pointer; color: var(--success); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.6rem; }
-.chip { padding: 0.1rem 0.55rem; border-radius: var(--r); background: var(--row-alt); border: 1px solid rgba(255, 106, 26, 0.14); }
+.chip { padding: 0.1rem 0.55rem; border-radius: var(--r); background: var(--row-alt); border: 1px solid var(--box-edge); }
 .chip b { color: var(--gold); font-weight: 600; }
 
 table.map { width: 100%; border-collapse: collapse; margin-bottom: 0.6rem; }
@@ -236,14 +181,14 @@ table.map:not(:has(tbody tr)) thead { display: none; }
   list-style: none;
   overflow-y: auto;
   font: 12px/1.5 ui-monospace, Consolas, monospace;
-  background: rgba(8, 5, 3, 0.55);
-  border: 1px solid rgba(255, 106, 26, 0.14);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--box-edge);
   border-radius: var(--r);
 }
 .log li { white-space: pre-wrap; overflow-wrap: anywhere; }
 .log time { color: var(--muted); margin-right: 0.6rem; }
-.log li.bad { color: #ff8a6a; }
-.log li.good { color: var(--success); }
+.log li.bad { color: var(--hostile); }
+.log li.good { color: var(--clear); }
 
 .banner {
   grid-column: 1 / -1;
@@ -252,10 +197,10 @@ table.map:not(:has(tbody tr)) thead { display: none; }
   margin: 0 0 0.9rem;
   border-radius: var(--r);
   border: 1px solid var(--glass-edge);
-  background: rgba(255, 140, 50, 0.09);
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
   color: var(--text-bright);
 }
-.banner.bad { border-color: rgba(198, 47, 16, 0.6); background: rgba(198, 47, 16, 0.18); }
+.banner.bad { border-color: color-mix(in srgb, var(--danger) 60%, transparent); background: color-mix(in srgb, var(--danger) 16%, var(--panel)); }
 
 footer { text-align: center; padding: 0.2rem 0 0.4rem; margin-top: auto; }
 
@@ -278,6 +223,6 @@ main.opened { max-width: 32rem; margin-top: 4rem; }
 /* The overlay's shortcuts: a label and its key box per row. */
 .keys { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 0.75rem; align-items: center; margin-top: 0.6rem; }
 .keys label { margin: 0; }
-.keys .row { margin: 0; }
-input.key { font-family: "Rajdhani", "Segoe UI", sans-serif; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; caret-color: transparent; }
+.keys .row { margin: 0; flex-wrap: nowrap; }
+input.key { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.04em; cursor: pointer; caret-color: transparent; }
 input.key:focus { border-color: var(--accent); }

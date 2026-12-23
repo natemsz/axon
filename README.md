@@ -92,13 +92,13 @@ Pressing a window's shortcut again puts it away.
 
 ### The intel windows
 
-Axon draws the site's intel workbench itself, as separate windows you open on their own, in the look of the game's own windows and see-through over it:
+Axon draws the site's intel workbench itself, as separate windows you open on their own, in the site's colors and see-through over the game:
 
-- **Intel**: the recent threads across your channels, one row each, newest first. A row opens its report and moves the map.
+- **Intel**: the recent threads across your channels, one row each, newest first: how many, where, and how long ago. News older than half an hour is grayed. A row opens its report and moves the map.
 - **Report**: one report broken down: how many, what, where and how fresh, then the hulls on scan, the pilots, what changed since the report before, and the system's gates.
-- **Map**: the threads' systems in the game's own 2D layout, the open one centred with its neighbourhood around it. Every system with intel carries a ring and a label ("12 · 4m", "clear · 1h"); hover a system for its reports, click it to open the newest. A new report's system pings until you open it. The tabs in its title strip switch the layer: security, threat, kills, NPC kills, jumps or sovereignty, as the site's map draws them. Drag to pan, scroll to zoom.
+- **Map**: the site's own map in a window. Every system with intel carries a ring and a label ("38 · 2m", "clear · 18m"), and a thread opened in any window moves the map to it. Click a system for its kills, camps and neighbors (one with intel opens its report too), right-click it to plan a route from, to or around it, and pick what the map colors by along the top. It opens again where you left it.
 - **Feed**: every report as it lands.
-- **Dock**: a slim bar with a button for each window, the overlay, the site panel and the quick options. Hover a button and its name and shortcut show in the bar. The quick options set how see-through every window is, lock the windows in place, and choose whether they hide while EVE is minimised (on by default).
+- **Dock**: a slim bar with a button for each window, the overlay, the site panel and the quick options. Hover a button for its shortcut. The quick options set how see-through every window is, lock the windows in place, and choose whether they hide while EVE is minimized (on by default).
 
 Move a window by its title strip and resize it from its edges or the corner grip; each one opens where you left it. Esc or **×** puts it away. The windows read the site through Axon's paired credential, so there is nothing to sign into. The site panel is a window of Axon's own showing the site itself; sign into the site there once, as in any browser.
 
@@ -159,6 +159,8 @@ go test ./...
 ```
 
 Go 1.27 or newer; no dependencies outside the standard library.
+
+The Map window is the site's own map, copied into `gui/page/site/`. After the map changes on the site, refresh the copy from an EveSynapse checkout with `go run ./cmd/sitesync ../evesynapse`.
 
 ## How it talks to the site
 

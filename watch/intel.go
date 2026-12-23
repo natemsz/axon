@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 )
 
@@ -38,12 +39,38 @@ func (c *Client) IntelReport(ctx context.Context, id int64) (json.RawMessage, er
 }
 
 // Universe is the site's public map payload (/map/universe.json): every
-// system with its improved-projection position, and the gates. It is
-// public, so it is fetched plainly, not signed.
+// system with its improved-projection position, and the gates.
 func (c *Client) Universe(ctx context.Context) ([]byte, error) {
-	u, err := url.JoinPath(strings.TrimRight(c.Server, "/"), "/map/universe.json")
+	return c.public(ctx, "/map/universe.json", nil, 64<<20)
+}
+
+// Layers is the site's public live map layers (/map/layers.json):
+// kills, jumps, sovereignty and the threat scores, by system.
+func (c *Client) Layers(ctx context.Context) ([]byte, error) {
+	return c.public(ctx, "/map/layers.json", nil, 32<<20)
+}
+
+// MapSystem is one system's latest kills, battles and gate camp, as the
+// site's map card shows them (/map/system.json).
+func (c *Client) MapSystem(ctx context.Context, system int64) ([]byte, error) {
+	return c.public(ctx, "/map/system.json", url.Values{"system": {strconv.FormatInt(system, 10)}}, 4<<20)
+}
+
+// MapJump is what a jump route is planned from (/map/jump.json): where
+// a cyno can be lit, and the ships that jump.
+func (c *Client) MapJump(ctx context.Context) ([]byte, error) {
+	return c.public(ctx, "/map/jump.json", nil, 32<<20)
+}
+
+// public reads one of the site's public map files. Anyone may, so it is
+// fetched plainly, not signed.
+func (c *Client) public(ctx context.Context, path string, q url.Values, limit int64) ([]byte, error) {
+	u, err := url.JoinPath(strings.TrimRight(c.Server, "/"), path)
 	if err != nil {
 		return nil, err
+	}
+	if len(q) > 0 {
+		u += "?" + q.Encode()
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
@@ -60,30 +87,5 @@ func (c *Client) Universe(ctx context.Context) ([]byte, error) {
 	if res.StatusCode != http.StatusOK {
 		return nil, errors.New("the site's map is not available (" + res.Status + ")")
 	}
-	return io.ReadAll(io.LimitReader(res.Body, 64<<20))
-}
-
-// Layers is the site's public live map layers (/map/layers.json):
-// kills, jumps, sovereignty and the threat scores, by system.
-func (c *Client) Layers(ctx context.Context) ([]byte, error) {
-	u, err := url.JoinPath(strings.TrimRight(c.Server, "/"), "/map/layers.json")
-	if err != nil {
-		return nil, err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
-	if err != nil {
-		return nil, err
-	}
-	if c.Agent != "" {
-		req.Header.Set("User-Agent", c.Agent)
-	}
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		return nil, errors.New("the site's map layers are not available (" + res.Status + ")")
-	}
-	return io.ReadAll(io.LimitReader(res.Body, 32<<20))
+	return io.ReadAll(io.LimitReader(res.Body, limit))
 }

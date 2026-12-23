@@ -4,11 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
+
+	"github.com/natemsz/axon/watch"
 )
 
 // The intel windows: the site's intel workbench, drawn by Axon itself
@@ -16,12 +20,13 @@ import (
 // loaded in a panel. Each is a module:
 //
 //	threads  the recent threads, one row each; a row opens its report
-//	map      the systems the threads are in, the open one centred
+//	map      the site's own map, the open thread's system centred
 //	feed     the activity log
 //	report   one report broken down (the expanded workbench)
 //
-// They are pages of Axon's own (page/intel/), drawn in the look of the
-// game's own windows, see-through over the game. Their data comes from
+// They are pages of Axon's own (page/intel/) in the site's colors
+// (page/theme.css), see-through over the game. The map is a copy of the
+// site's (page/site/, refreshed by cmd/sitesync). Their data comes from
 // the site's intel API through this file, signed with this computer's
 // credential, so no site sign-in is needed. They talk to each other
 // directly (a BroadcastChannel in the pages): a thread opened in one
@@ -97,35 +102,81 @@ func (s *server) intelReportAPI(r *http.Request) (any, error) {
 	return p.Client.IntelReport(ctx, id)
 }
 
-// The universe payload, kept once fetched: it changes with the game's
-// own data, not by the minute, and it is several megabytes.
-var universe struct {
+// kept is one of the site's map files, held a while once fetched: every
+// Map window asks, and the site makes them on its own clock.
+type kept struct {
 	mu   sync.Mutex
 	body json.RawMessage
 	at   time.Time
 }
 
-func (s *server) intelUniverseAPI(*http.Request) (any, error) {
-	universe.mu.Lock()
-	defer universe.mu.Unlock()
-	if universe.body != nil && time.Since(universe.at) < 12*time.Hour {
-		return universe.body, nil
+// The universe and the jump data change with the game's own data, not
+// by the minute, and run to megabytes; the live layers every few
+// minutes.
+var universe, layers, jumpData kept
+
+func (k *kept) get(s *server, hold, wait time.Duration, fetch func(*watch.Client, context.Context) ([]byte, error)) (any, error) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if k.body != nil && time.Since(k.at) < hold {
+		return k.body, nil
 	}
+	b, err := s.mapFile(wait, fetch)
+	if err != nil {
+		return nil, err
+	}
+	k.body, k.at = b, time.Now()
+	return k.body, nil
+}
+
+func (s *server) mapFile(wait time.Duration, fetch func(*watch.Client, context.Context) ([]byte, error)) (json.RawMessage, error) {
 	p, err := s.overlayClient()
 	if err != nil {
 		return nil, err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), wait)
 	defer cancel()
-	b, err := p.Client.Universe(ctx)
+	b, err := fetch(p.Client, ctx)
 	if err != nil {
 		return nil, apiError{err.Error()}
 	}
 	if !json.Valid(b) {
-		return nil, apiError{"the site's map payload did not read"}
+		return nil, apiError{"the site's map data did not read"}
 	}
-	universe.body, universe.at = b, time.Now()
-	return universe.body, nil
+	return b, nil
+}
+
+func (s *server) intelUniverseAPI(*http.Request) (any, error) {
+	return universe.get(s, 12*time.Hour, time.Minute, (*watch.Client).Universe)
+}
+
+func (s *server) intelLayersAPI(*http.Request) (any, error) {
+	return layers.get(s, 3*time.Minute, 30*time.Second, (*watch.Client).Layers)
+}
+
+func (s *server) intelJumpAPI(*http.Request) (any, error) {
+	return jumpData.get(s, 12*time.Hour, 30*time.Second, (*watch.Client).MapJump)
+}
+
+// intelSystemAPI is the map card's kills, battles and camp.
+func (s *server) intelSystemAPI(r *http.Request) (any, error) {
+	id, _ := strconv.ParseInt(r.URL.Query().Get("system"), 10, 64)
+	if id <= 0 {
+		return nil, apiError{"which system?"}
+	}
+	return s.mapFile(20*time.Second, func(c *watch.Client, ctx context.Context) ([]byte, error) {
+		return c.MapSystem(ctx, id)
+	})
+}
+
+// intelSiteAPI is the site's own map, for the links the Map window
+// copies.
+func (s *server) intelSiteAPI(*http.Request) (any, error) {
+	c, err := s.overlayConfig()
+	if err != nil {
+		return nil, err
+	}
+	return map[string]string{"map": strings.TrimRight(c.Server, "/") + "/map/"}, nil
 }
 
 // intelOpenAPI opens a module's window from a page: a thread's row
@@ -297,10 +348,12 @@ func (s *server) intelKeysAPI(*http.Request) (any, error) {
 }
 
 // intelActionAPI is the dock's other buttons: the overlay, the site
-// panel, and Axon's settings window.
+// panel, and Axon's settings window. "page" opens a page of the site
+// that a window links to.
 func (s *server) intelActionAPI(r *http.Request) (any, error) {
 	var in struct {
-		Do string `json:"do"`
+		Do   string `json:"do"`
+		Path string `json:"path"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		return nil, apiError{"do what?"}
@@ -312,39 +365,20 @@ func (s *server) intelActionAPI(r *http.Request) (any, error) {
 		s.onShortcut(actSite)
 	case "settings":
 		go s.window.show()
+	case "page":
+		if !sitePath(in.Path) {
+			return nil, apiError{"open which page?"}
+		}
+		s.openSite(in.Path)
 	default:
-		return nil, apiError{"send, site or settings"}
+		return nil, apiError{"send, site, settings or page"}
 	}
 	return struct{}{}, nil
 }
 
-// The live map layers, kept a few minutes: the site refreshes them on
-// its own clock, and every Map window asks.
-var layers struct {
-	mu   sync.Mutex
-	body json.RawMessage
-	at   time.Time
-}
-
-func (s *server) intelLayersAPI(*http.Request) (any, error) {
-	layers.mu.Lock()
-	defer layers.mu.Unlock()
-	if layers.body != nil && time.Since(layers.at) < 3*time.Minute {
-		return layers.body, nil
-	}
-	p, err := s.overlayClient()
-	if err != nil {
-		return nil, err
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	b, err := p.Client.Layers(ctx)
-	if err != nil {
-		return nil, apiError{err.Error()}
-	}
-	if !json.Valid(b) {
-		return nil, apiError{"the site's map layers did not read"}
-	}
-	layers.body, layers.at = b, time.Now()
-	return layers.body, nil
+// sitePath is whether p is a page on the site itself: a path from its
+// root, never another address.
+func sitePath(p string) bool {
+	u, err := url.Parse(p)
+	return err == nil && u.Scheme == "" && u.Host == "" && strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "//") && !strings.Contains(p, `\`)
 }

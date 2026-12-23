@@ -20,29 +20,29 @@
   }
   function fresh(t, s, now) { return now - t.at < recent && s[t.id] !== t.report; }
 
-  // "5 ships", "12 hostiles", "Clear", in the thread's newest words.
+  // How many, of what: the figure and the word under the place.
   function what(t) {
-    if (t.clear) return { text: "Clear", hostile: false };
-    if (t.n) return { text: t.n + (t.n === 1 ? " hostile" : " hostiles"), hostile: true };
-    if (t.count && t.noun) return { text: t.count + " " + t.noun + (t.count === 1 ? "" : "s"), hostile: false };
-    return { text: "Hostiles", hostile: true };
+    if (t.clear) return { mark: true, tone: "clear", word: "Clear" };
+    if (t.n) return { n: t.n, tone: "hostile", word: t.n === 1 ? "hostile" : "hostiles" };
+    if (t.count && t.noun) return { n: t.count, tone: "", word: t.noun + (t.count === 1 ? "" : "s") };
+    return { n: "?", tone: "hostile", word: "hostiles, not counted" };
   }
 
   function rowEl(t) {
-    const li = I.el("li", "row" + (t.id === openThread ? " on" : ""));
+    const old = Date.now() / 1000 - t.at > recent, w = what(t);
+    const li = I.el("li", "row" + (t.id === openThread ? " on" : "") + (old ? " old" : ""));
     li.dataset.id = t.id;
-    const top = I.el("div", "row-top");
-    const main = I.el("span", "row-main");
-    const w = what(t);
-    main.appendChild(I.el("span", "n" + (w.hostile ? " hostile" : ""), w.text));
-    main.appendChild(document.createTextNode("  "));
-    main.appendChild(I.secEl(t.sec, t.tier));
-    main.appendChild(I.el("span", "sys", t.sysName));
-    if (t.systems > 1) main.appendChild(document.createTextNode("  +" + (t.systems - 1)));
-    top.appendChild(main);
-    top.appendChild(I.el("span", "row-time", I.ago(t.at)));
-    li.appendChild(top);
-    li.appendChild(I.el("div", "row-sub", t.kind + (t.by ? " by " + t.by : "") + " at " + I.eveTime(t.at) + (t.chn ? "  ·  " + t.chn : "")));
+    li.title = t.kind + (t.by ? " by " + t.by : "") + " at " + I.eveTime(t.at) + (t.chn ? ", " + t.chn : "");
+    const n = I.el("span", "count " + w.tone, w.mark ? "" : String(w.n));
+    if (w.mark) n.appendChild(I.tick());
+    const where = I.el("span", "where");
+    where.append(I.el("span", "sys", t.sysName), I.secEl(t.sec, t.tier));
+    const said = I.el("span", "said");
+    said.appendChild(I.el("b", "", w.word));
+    const more = t.systems - 1;
+    const how = { "D-Scan": " on d-scan", Local: " in local", "Intel line": " in a chat line" }[t.kind] || ", " + t.kind.toLowerCase();
+    said.append(how + (more > 0 ? ", and " + more + (more === 1 ? " more system" : " more systems") : ""));
+    li.append(n, where, I.el("span", "age", I.ago(t.at)), said);
     li.addEventListener("click", () => open(t));
     return li;
   }

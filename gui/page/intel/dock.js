@@ -9,8 +9,8 @@
   const opts = document.getElementById("opts");
   const configure = document.getElementById("configure");
 
-  // The hint: the button's name, and its shortcut as it is bound now,
-  // shown in the bar the moment the pointer (or the keyboard) arrives.
+  // The hint: the button's shortcut as it is bound now, shown in the
+  // bar the moment the pointer (or the keyboard) arrives.
   const hint = document.getElementById("hint");
   async function tips() {
     let keys = {};
@@ -20,12 +20,7 @@
       b.setAttribute("aria-label", b.dataset.name);
     });
   }
-  function say(b) {
-    hint.textContent = "";
-    if (!b) return;
-    hint.appendChild(document.createTextNode(b.dataset.name));
-    if (b.dataset.hint) hint.appendChild(I.el("kbd", "", b.dataset.hint));
-  }
+  function say(b) { hint.textContent = b ? b.dataset.hint || "" : ""; }
   document.querySelectorAll(".dock-btn").forEach((b) => {
     b.addEventListener("mouseenter", () => say(b));
     b.addEventListener("focus", () => say(b));

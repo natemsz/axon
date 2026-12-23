@@ -92,17 +92,23 @@ func (s *server) onShortcut(a shortcutAction) {
 	if m, ok := intelWindowOf[a]; ok && s.openIntel(m, 0, true) {
 		return
 	}
+	s.openSite(sitePaths[a])
+}
+
+// openSite opens a page of the site: in the site panel, or in the
+// browser where there is none.
+func (s *server) openSite(path string) {
 	c, err := s.overlayConfig()
 	if err != nil {
-		s.logf("shortcut: no site to open: %v", err)
+		s.logf("no site to open: %v", err)
 		return
 	}
-	url := strings.TrimRight(c.Server, "/") + sitePaths[a]
+	url := strings.TrimRight(c.Server, "/") + path
 	if showSitePanel(url) {
 		return
 	}
 	if err := OpenBrowser(url); err != nil {
-		s.logf("shortcut: could not open %s: %v", url, err)
+		s.logf("could not open %s: %v", url, err)
 	}
 }
 

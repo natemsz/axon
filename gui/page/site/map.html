@@ -1,0 +1,207 @@
+
+<div class="map" data-map data-src="/api/intel/universe" data-layers="/api/intel/layers">
+  <div class="map-bar">
+    <nav class="map-crumbs" aria-label="Map location">
+      <button type="button" class="map-crumb" data-map-universe>New Eden</button>
+      <span class="map-crumb-sep" aria-hidden="true" hidden>›</span>
+      <span class="map-crumb-region" hidden></span>
+    </nav>
+    <div class="map-find">
+      <input type="search" class="map-find-input" placeholder="Find a system or region" aria-label="Find a system or region" autocomplete="off" spellcheck="false" aria-controls="map-find-list" aria-expanded="false" role="combobox" disabled>
+      <ul class="map-find-list" id="map-find-list" role="listbox" hidden></ul>
+    </div>
+    <div class="map-zoom" role="group" aria-label="Zoom">
+      <button type="button" class="btn small" data-map-zoom="in" aria-label="Zoom in" disabled>+</button>
+      <button type="button" class="btn small" data-map-zoom="out" aria-label="Zoom out" disabled>−</button>
+      <button type="button" class="btn small" data-map-zoom="fit" aria-label="Fit to view" disabled>Fit</button>
+      <button type="button" class="btn small map-3d-btn" data-map-3d aria-pressed="false" aria-label="3D view" title="3D view: true positions (3)" disabled>3D</button>
+      <button type="button" class="btn small map-full-btn" data-map-full aria-label="Full screen" aria-pressed="false" title="Full screen (Shift F)" disabled><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="btn small map-keys-btn" data-map-keys aria-label="Map controls" aria-expanded="false" aria-controls="map-keys" disabled>?</button>
+    </div>
+    
+    <div class="map-tools">
+    
+    <button type="button" class="map-intel-toggle" data-map-intel aria-pressed="true" title="Reports from your intel channels, last 30 minutes" hidden>Intel <span data-map-intel-n></span></button>
+    
+    
+    <div class="map-data map-view">
+      <button type="button" class="map-data-btn" data-map-view aria-expanded="false" aria-controls="map-view-menu">View</button>
+      <div class="map-data-menu map-view-menu" id="map-view-menu" role="group" aria-label="Map view" hidden>
+        <label><input type="checkbox" data-map-zoom-tactical disabled> Zoom to tactical</label>
+        <p class="map-data-note muted">Zooming deep into a region opens its tactical view. Off: click the region's name instead.</p>
+        <label><input type="checkbox" data-map-proj disabled> Improved projection</label>
+        <p class="map-data-note muted">The game's own 2D layout, as the in-game map draws it. Off: true 3D positions.</p>
+      </div>
+    </div>
+    </div>
+    
+    <div class="map-layers" role="radiogroup" aria-label="Map layer">
+      <button type="button" role="radio" aria-checked="true" data-map-layer="security">Security</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="threat" disabled>Threat</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="kills" disabled>Kills</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="feed" disabled>Live kills</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="battles" disabled>Battles</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="npc" disabled>NPC kills</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="jumps" disabled>Jumps</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="sov" disabled>Sovereignty</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="zones" disabled>Zones</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="fw" disabled>Faction Warfare</button>
+      <button type="button" role="radio" aria-checked="false" data-map-layer="inc" disabled>Incursions</button>
+    </div>
+  </div>
+  <div class="map-stage">
+    <canvas class="map-canvas" tabindex="0" role="img" aria-label="Star map of New Eden's known space. Drag to pan, scroll or pinch to zoom, select a system for its details, or a region name for that region's tactical view."></canvas>
+    <p class="map-status" role="status">Charting New Eden…</p>
+    <noscript><p class="map-status">The interactive map needs JavaScript. Every region is listed below.</p></noscript>
+    <div class="map-hint" hidden></div>
+    
+    <div class="map-mark" aria-hidden="true">
+      
+      <span class="map-mark-word"><span class="map-mark-tld">.APP</span></span>
+    </div>
+    <button type="button" class="map-share" data-map-share aria-label="Copy a link to this map view" title="Share this view" disabled><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.7 18.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <button type="button" class="map-shot" data-map-shot aria-label="Save a screenshot of the map" title="Screenshot" disabled><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+    
+    <div class="map-tip" role="tooltip" aria-hidden="true" hidden></div>
+    
+    <div class="map-kill-card" role="dialog" aria-label="Kill details" hidden></div>
+    <section class="map-keys" id="map-keys" aria-label="Map controls" hidden>
+      <h2>Map controls</h2>
+      <dl>
+        <div><dt>Drag · two-finger scroll · arrows / WASD</dt><dd>Pan</dd></div>
+        <div><dt>Wheel · pinch · + − / E Q</dt><dd>Zoom</dd></div>
+        <div><dt>Double-click · double-tap</dt><dd>Zoom in there</dd></div>
+        <div><dt>Click a region name</dt><dd>Tactical view</dd></div>
+        <div><dt>Zoom into a region</dt><dd>Tactical view, with “Zoom to tactical” on</dd></div>
+        <div><dt>Zoom out · Esc</dt><dd>Back to New Eden</dd></div>
+        <div><dt>Enter</dt><dd>Tactical view of the selected system</dd></div>
+        <div><dt>0 · F</dt><dd>Fit</dd></div>
+        <div><dt>3</dt><dd>3D view, true positions</dd></div>
+        <div><dt>Drag · Shift drag (3D)</dt><dd>Turn · pan</dd></div>
+        <div><dt>Shift F</dt><dd>Full screen</dd></div>
+        <div><dt>/</dt><dd>Find</dd></div>
+        <div><dt>L · Shift L</dt><dd>Next · previous layer</dd></div>
+        <div><dt>Right-click · long press · M</dt><dd>Menu for a system</dd></div>
+        <div><dt>R · Shift R</dt><dd>Route to · from the selected system</dd></div>
+        <div><dt>?</dt><dd>These controls</dd></div>
+      </dl>
+    </section>
+    
+    <div class="map-side">
+    
+    <section class="map-route l-scroll" aria-label="Route" hidden>
+      <div class="map-route-head">
+        <h2 class="map-route-title">Route</h2>
+        <span class="map-route-tools">
+          <button type="button" class="btn small" data-route-show>Show route</button>
+          <button type="button" class="map-route-copy" data-route-copy aria-label="Copy the route as text for chat" title="Copy route as text" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          <button type="button" class="map-card-close" data-route-close aria-label="Clear the route">×</button>
+        </span>
+      </div>
+      <div class="map-route-ends">
+        <span class="map-route-lbl">From</span><span class="map-route-end" data-route-end="from"></span>
+        <button type="button" class="map-route-swap" data-route-swap aria-label="Swap start and destination" title="Swap">⇅</button>
+        
+        <ol class="map-route-stops" aria-label="Stops" hidden></ol>
+        <span class="map-route-lbl">To</span><span class="map-route-end" data-route-end="to"></span>
+      </div>
+      <div class="map-route-more">
+        <button type="button" class="btn small btn-neutral" data-route-find="stop" hidden>Add a stop</button>
+        <button type="button" class="btn small btn-neutral" data-route-find="avoid">Avoid a place</button>
+        <button type="button" class="btn small btn-neutral" data-route-order title="Put the stops in the order with the fewest jumps" hidden>Best stop order</button>
+      </div>
+      
+      <div class="map-route-travel" role="radiogroup" aria-label="Travel by">
+        <button type="button" role="radio" aria-checked="true" data-route-travel="gates">Gates</button>
+        <button type="button" role="radio" aria-checked="false" data-route-travel="jump">Jump drive</button>
+      </div>
+      <label class="map-route-opt" data-route-bridges hidden><input type="checkbox" checked> Use jump bridges <span class="muted" data-route-bridges-n></span></label>
+      <div class="map-route-jump" hidden>
+        <label><span>Ship</span><select data-route-ship></select></label>
+        <label><span>Pilot</span><select data-route-pilot><option value="jdc:5">Jump Drive Calibration V</option><option value="jdc:4">Jump Drive Calibration IV</option><option value="jdc:3">Jump Drive Calibration III</option><option value="jdc:0">No calibration skill</option></select></label>
+        <p class="map-route-range"><span data-route-range></span></p>
+        <button type="button" class="btn small map-route-3d" data-map-3d aria-pressed="false">See it in 3D</button>
+      </div>
+      <div class="map-route-modes" role="radiogroup" aria-label="Route preference">
+        <button type="button" role="radio" aria-checked="true" data-route-mode="short" title="The fewest jumps">Shortest</button>
+        <button type="button" role="radio" aria-checked="false" data-route-mode="safe" title="High-sec wherever it can, and around trouble">Safer</button>
+        <button type="button" role="radio" aria-checked="false" data-route-mode="calm" title="Few jumps, skirting active threat and gate camps">Avoid danger</button>
+      </div>
+      <div class="map-route-avoid" hidden><span class="map-route-lbl">Avoiding</span><ul aria-label="Places to avoid"></ul></div>
+      <p class="map-route-sum" aria-live="polite"></p>
+      <p class="map-route-strip" aria-hidden="true" hidden></p>
+      <ul class="map-route-warn"></ul>
+      <details class="map-route-steps">
+        <summary>Systems</summary>
+        <ol class="map-route-list"></ol>
+      </details>
+      <div class="map-route-actions">
+        <button type="button" class="btn small" data-route-send="dest">Set destination</button>
+        <button type="button" class="btn small" data-route-send="route">Send route</button>
+      </div>
+      <p class="map-route-note muted" aria-live="polite"></p>
+    </section>
+    <aside class="map-card l-scroll" aria-live="polite" hidden>
+      <button type="button" class="map-card-close" data-map-close aria-label="Close system details">×</button>
+      <h2 class="map-card-name"></h2>
+      <p class="map-card-where"><span class="map-card-sec sec"></span> <span class="map-card-path"></span></p>
+      <dl class="map-card-live" hidden></dl>
+      
+      <div class="map-card-camp" hidden>
+        <p class="map-card-scans-h">Gate camp now</p>
+        <p class="map-card-camp-who" data-map-camp-who></p>
+        <p class="map-card-camp-ships muted" data-map-camp-ships></p>
+        <ul class="map-card-kill-list"></ul>
+      </div>
+      <div class="map-card-battles" hidden>
+        <p class="map-card-scans-h">Battles here</p>
+        <ul class="map-card-kill-list"></ul>
+      </div>
+      <div class="map-card-kills" hidden>
+        <p class="map-card-scans-h">Latest kills</p>
+        <ul class="map-card-kill-list"></ul>
+        <a class="map-card-more" data-map-kills-more href="/intel/kills/">All kills here on the killboard</a>
+      </div>
+      <p class="map-card-gates muted"></p>
+      <ul class="map-card-links"></ul>
+      <div class="map-card-actions">
+        <a class="btn small" data-map-system-page href="/system/">System page</a>
+        <button type="button" class="btn small" data-map-enter>Tactical view</button>
+        <a class="btn small" data-map-scan href="/intel/scan/">Paste a scan</a>
+      </div>
+      
+      <div class="map-card-scans" hidden>
+        <p class="map-card-scans-h">Your scans here</p>
+        <ul></ul>
+      </div>
+      
+      <form class="map-card-intel" data-map-report hidden>
+        <p class="map-card-intel-h">Report intel</p>
+        <div class="map-card-intel-ch"><label><span class="visually-hidden">Channel</span><select name="channel"></select></label></div>
+        <div class="map-card-intel-row">
+          <input type="text" name="text" maxlength="300" placeholder="Pilots, ships…" aria-label="What was seen" autocomplete="off">
+          <input type="number" name="hostiles" min="0" max="999" inputmode="numeric" placeholder="#" aria-label="Hostiles">
+        </div>
+        <div class="map-card-intel-row">
+          <button type="submit" class="btn small" value="hostile">Report</button>
+          <button type="submit" class="btn small" value="clear">Clear</button>
+        </div>
+        <p class="map-card-intel-msg" aria-live="polite"></p>
+      </form>
+      <div class="map-card-route" role="group" aria-label="Route">
+        <button type="button" class="btn small" data-route-set="from">Route from here</button>
+        <button type="button" class="btn small" data-route-set="to">Route to here</button>
+        <button type="button" class="btn small" data-route-stop hidden>Add as a stop</button>
+        <button type="button" class="btn small" data-map-avoid aria-haspopup="menu">Avoid…</button>
+      </div>
+    </aside>
+    </div>
+    <ol class="map-legend" aria-label="Security status colors">
+      <li><span class="map-swatch sec sec-10" data-tier="10"></span><span class="map-legend-v">1.0</span></li><li><span class="map-swatch sec sec-9" data-tier="9"></span><span class="map-legend-v"></span></li><li><span class="map-swatch sec sec-8" data-tier="8"></span><span class="map-legend-v"></span></li><li><span class="map-swatch sec sec-7" data-tier="7"></span><span class="map-legend-v"></span></li><li><span class="map-swatch sec sec-6" data-tier="6"></span><span class="map-legend-v"></span></li><li><span class="map-swatch sec sec-5" data-tier="5"></span><span class="map-legend-v">0.5</span></li><li><span class="map-swatch sec sec-4" data-tier="4"></span><span class="map-legend-v"></span></li><li><span class="map-swatch sec sec-3" data-tier="3"></span><span class="map-legend-v"></span></li><li><span class="map-swatch sec sec-2" data-tier="2"></span><span class="map-legend-v"></span></li><li><span class="map-swatch sec sec-1" data-tier="1"></span><span class="map-legend-v"></span></li><li><span class="map-swatch sec sec-0" data-tier="0"></span><span class="map-legend-v">0.0</span></li>
+    </ol>
+    
+    <div class="map-menu" role="menu" tabindex="-1" hidden></div>
+    
+    <div class="map-layer-legend" aria-live="polite" hidden></div>
+  </div>
+</div>
