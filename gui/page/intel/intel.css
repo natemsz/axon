@@ -89,7 +89,7 @@ html.locked .win::after { display: none; }
 }
 .row:hover { background: var(--row-hover); }
 .row.on { background: var(--select); }
-.row.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.row.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--mark); }
 .row.new { animation: arrive 1.8s ease-out 1; }
 @keyframes arrive { from { background: color-mix(in srgb, var(--accent) 45%, transparent); } }
 .count { grid-row: span 2; align-self: center; text-align: right; color: var(--text-bright); font-size: 24px; font-weight: 600; line-height: 1; }

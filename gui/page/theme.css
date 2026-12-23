@@ -39,6 +39,8 @@
   --clear: #5fce7b;
   --friendly: #6aa8ff;
   --neutral: #a3a8ad;
+  /* The edge that marks a selected row or a noted block. */
+  --mark: var(--accent);
 
   --box-edge: rgba(255, 255, 255, 0.09);
   --hairline: var(--box-edge);
@@ -57,6 +59,34 @@
   --control-h: 1.6rem;
   --sticky-top: 0px;
 }
+
+/* The site's two color-vision modes, picked in the dock's options: the
+   same values its default look uses, so a color means the same thing
+   here and there. Red-green reads good and bad on blue and orange;
+   blue-yellow on teal and rose. */
+html[data-vision] {
+  --hostile: var(--v-bad);
+  --clear: var(--v-good);
+  --friendly: var(--v-info);
+  --danger: var(--v-bad);
+  --mark: var(--text-bright); /* the accent is too close to a hostile here */
+}
+html[data-vision="redgreen"] {
+  --v-good: #5aaeff; --v-bad: #ffa040; --v-warn: #fff2a8; --v-info: #9ed4ff;
+  --v-sec-10: #2f6fdc; --v-sec-9: #3f8eea; --v-sec-8: #58acf2; --v-sec-7: #7cc6f4; --v-sec-6: #a8dcf0;
+  --v-sec-5: #f6ec7a; --v-sec-4: #f2b640; --v-sec-3: #e8922c; --v-sec-2: #d06c22; --v-sec-1: #b4521e; --v-sec-0: #a8609e;
+}
+html[data-vision="blueyellow"] {
+  --v-good: #33d6b4; --v-bad: #ff4f8f; --v-warn: #e8e0f0; --v-info: #7ce4f0;
+  --v-sec-10: #2c74e0; --v-sec-9: #3a9aeb; --v-sec-8: #4ecef8; --v-sec-7: #7fe0d0; --v-sec-6: #b5ecd8;
+  --v-sec-5: #fff0b0; --v-sec-4: #ff8a5c; --v-sec-3: #ff6a4a; --v-sec-2: #e0405a; --v-sec-1: #c03050; --v-sec-0: #a848a8;
+}
+html[data-vision] .map { --map-intel-clear: #e6e6e6; --map-camp: var(--v-bad); --map-sov-contest: var(--v-bad); --map-sov-open: var(--v-warn); }
+html[data-vision="redgreen"] .map {
+  --map-f-amarr: #f5e36a; --map-f-caldari: #3d7bff; --map-f-gallente: #7fd6e6; --map-f-minmatar: #d8602f;
+  --map-threat-lo: #f5e36a; --map-threat-hi: #e0701c;
+}
+html[data-vision="blueyellow"] .map { --map-f-caldari: #7a6cff; --map-threat-lo: #ffe08a; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none; }
@@ -113,17 +143,17 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--accent); }
   vertical-align: middle;
   white-space: nowrap;
 }
-.sec-10 { color: #2c74e0; }
-.sec-9 { color: #3a9aeb; }
-.sec-8 { color: #4ecef8; }
-.sec-7 { color: #60dba3; }
-.sec-6 { color: #71e554; }
-.sec-5 { color: #f3fd82; }
-.sec-4 { color: #dc6d07; }
-.sec-3 { color: #ce440f; }
-.sec-2 { color: #d0262c; }
-.sec-1 { color: #b33a3a; }
-.sec-0 { color: #c0508a; }
+.sec-10 { color: var(--v-sec-10, #2c74e0); }
+.sec-9 { color: var(--v-sec-9, #3a9aeb); }
+.sec-8 { color: var(--v-sec-8, #4ecef8); }
+.sec-7 { color: var(--v-sec-7, #60dba3); }
+.sec-6 { color: var(--v-sec-6, #71e554); }
+.sec-5 { color: var(--v-sec-5, #f3fd82); }
+.sec-4 { color: var(--v-sec-4, #dc6d07); }
+.sec-3 { color: var(--v-sec-3, #ce440f); }
+.sec-2 { color: var(--v-sec-2, #d0262c); }
+.sec-1 { color: var(--v-sec-1, #b33a3a); }
+.sec-0 { color: var(--v-sec-0, #c0508a); }
 
 /* --- A box that scrolls on its own: its foot fades while there is
    more below --- */

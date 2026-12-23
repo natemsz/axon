@@ -15,7 +15,7 @@
 .r-fig span { color: var(--muted-2); font: 600 14px var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
 .r-line { padding: 0.5rem 0.7rem; color: var(--text-bright); border-bottom: 1px solid var(--rule); font-size: 15px; }
 .r-meta { margin: 0; padding: 0.7rem 0.7rem 0.9rem; color: var(--muted); font-size: 12.5px; }
-.r-gang { margin: 0.6rem 0.7rem 0.2rem; padding: 0.45rem 0.7rem; border-left: 3px solid var(--accent); background: var(--row-alt); }
+.r-gang { margin: 0.6rem 0.7rem 0.2rem; padding: 0.45rem 0.7rem; border-left: 3px solid var(--mark); background: var(--row-alt); }
 
 .r-table { width: 100%; border-collapse: collapse; }
 .r-table th { padding: 0.2rem 0.7rem; color: var(--muted); font: 600 12px var(--font-display); letter-spacing: 0.05em; text-transform: uppercase; text-align: left; border-bottom: 1px solid var(--rule); }

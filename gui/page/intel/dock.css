@@ -36,6 +36,7 @@
 .dock-opts { flex: 1; min-height: 0; overflow: auto; margin-bottom: 4px; padding-bottom: 0.4rem; background: var(--ground); }
 .opt { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.75rem; color: var(--text); font-size: 13px; }
 .opt input[type="range"] { flex: 1; }
+.opt select { flex: 1; }
 .opt input[type="checkbox"] { margin: 0; }
 .opt .num { width: 2.6em; text-align: right; color: var(--muted); font-size: 12px; }
 .opt-row { display: flex; gap: 0.5rem; padding: 0.4rem 0.75rem 0; }

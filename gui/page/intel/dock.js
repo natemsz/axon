@@ -1,11 +1,11 @@
 // The dock (intel.go): opens and puts away each intel window, the
 // overlay and the site panel; its quick options set every window's
-// transparency, lock them in place, and choose whether they hide while
-// EVE is minimised. A button's tooltip is its name and its shortcut.
+// transparency and colors, lock them in place, and choose whether they
+// hide while EVE is minimized. A button's tooltip is its name and its shortcut.
 (function () {
   "use strict";
   const I = window.Intel;
-  const BAR_W = 560, BAR_H = 54, OPEN_H = 250;
+  const BAR_W = 560, BAR_H = 54, OPEN_H = 268;
   const opts = document.getElementById("opts");
   const configure = document.getElementById("configure");
 
@@ -66,6 +66,11 @@
     alphaV.textContent = alpha.value + "%";
     I.setPrefs({ alpha: 1 - +alpha.value / 100 });
   });
+
+  // Colors: the site's color-vision modes, for every window at once.
+  const vision = document.getElementById("vision");
+  vision.value = I.prefs().vision;
+  vision.addEventListener("change", () => I.setPrefs({ vision: vision.value }));
 
   // Lock and follow-the-game are Axon's own: it acts on them.
   const locked = document.getElementById("locked"), follow = document.getElementById("follow");
