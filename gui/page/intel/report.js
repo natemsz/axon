@@ -1,8 +1,9 @@
 // The Report window (intel.go): one report broken down, the site's
 // workbench in one window. The verdict comes first and largest (where,
-// how fresh, how many, on grid, their logistics), then the hulls on
-// scan, the pilots in local, what changed since the report before, the
-// gang, the system's gates, and who reported it. A section the report has no data for is left out.
+// how fresh, how many, on grid, their logistics), then the gang, the
+// hulls on scan, the pilots in local, what changed since the report
+// before, the system's gates, and who reported it. A section the report
+// has no data for is left out.
 (function () {
   "use strict";
   const I = window.Intel;
@@ -49,15 +50,30 @@
     if (v.SysLine) place.appendChild(I.el("span", "r-psub", v.SysLine));
     top.append(place, I.el("span", "age", v.Ago || ""));
     body.appendChild(top);
+    // Ships on scan stand together with what they are made of; local is
+    // a wider count, so it stands apart.
     const vd = I.el("div", "r-verdict");
     if (v.HasCounts) vd.appendChild(fig(v.Hostile, v.Hostile === 1 ? "hostile" : "hostiles", v.Hostile > 0));
-    if (v.Hulls) vd.appendChild(fig(v.Hulls, v.Hulls === 1 ? "ship" : "ships"));
-    if (v.Hulls && v.HasDScan) vd.appendChild(fig(v.OnGrid, "on grid"));
-    const logi = (v.Types || []).reduce((n, h) => n + (h.Role === "Logistics" ? h.N : 0), 0);
-    if (logi) vd.appendChild(fig(logi, "logistics"));
+    if (v.Hulls) {
+      const scan = I.el("div", "r-scan");
+      scan.appendChild(fig(v.Hulls, v.Hulls === 1 ? "ship" : "ships"));
+      if (v.HasDScan) scan.appendChild(fig(v.OnGrid, "on grid"));
+      const logi = (v.Types || []).reduce((n, h) => n + (h.Role === "Logistics" ? h.N : 0), 0);
+      if (logi) scan.appendChild(fig(logi, "logistics"));
+      vd.appendChild(scan);
+    }
     if (v.PilotsN) vd.appendChild(fig(v.PilotsN, "in local"));
     if (vd.children.length) body.appendChild(vd);
     if (v.Headline) body.appendChild(I.el("div", "r-line", v.Headline));
+
+    // The gang it belongs to, when the site is following one: where it
+    // was before says where it may go next.
+    if (v.GangTracked) {
+      const g = I.el("div", "r-gang");
+      g.appendChild(I.el("div", "", (v.GangStale ? "Gang gone quiet" : "Tracked gang") + (v.GangComp ? "  ·  " + v.GangComp : "")));
+      g.appendChild(I.el("div", "r-psub", [v.GangSeen, v.GangConf ? "confidence " + v.GangConf + "%" : "", v.GangTrail ? "sighted in " + v.GangTrail : ""].filter(Boolean).join("  ·  ")));
+      body.appendChild(g);
+    }
 
     // The hulls on scan.
     if (v.HasDScan && v.Types && v.Types.length) {
@@ -107,14 +123,6 @@
         row.appendChild(I.el("span", "r-delta " + d.Dir, d.Dir));
         body.appendChild(row);
       });
-    }
-
-    // The gang it belongs to, when the site is following one.
-    if (v.GangTracked) {
-      const g = I.el("div", "r-gang");
-      g.appendChild(I.el("div", "", (v.GangStale ? "Gang gone quiet" : "Tracked gang") + (v.GangComp ? "  ·  " + v.GangComp : "")));
-      g.appendChild(I.el("div", "r-psub", [v.GangSeen, v.GangConf ? "confidence " + v.GangConf + "%" : "", v.GangTrail ? "sighted in " + v.GangTrail : ""].filter(Boolean).join("  ·  ")));
-      body.appendChild(g);
     }
 
     // The gates.

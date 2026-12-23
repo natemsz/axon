@@ -90,19 +90,20 @@
   }
 
   // The quick options every window wears (the dock sets them):
-  // transparency, locked in place, configure mode. They live in the
+  // transparency, locked in place, configure mode, colors. They live in the
   // windows' shared storage and travel on the bus.
-  const PREFS_KEY = "axon.intel.prefs";
+  const PREFS_KEY = "axon.intel.prefs", VISIONS = ["redgreen", "blueyellow"];
   function prefs() {
     let p = {};
     try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {}; } catch (_) { /* defaults */ }
-    return { alpha: typeof p.alpha === "number" ? p.alpha : 0.78, locked: !!p.locked, configure: !!p.configure };
+    return { alpha: typeof p.alpha === "number" ? p.alpha : 0.78, locked: !!p.locked, configure: !!p.configure, vision: VISIONS.includes(p.vision) ? p.vision : "" };
   }
   function applyPrefs(p) {
     const root = document.documentElement;
     root.style.setProperty("--alpha", String(Math.max(0.2, Math.min(0.98, p.alpha))));
     root.classList.toggle("locked", !!p.locked);
     root.classList.toggle("configure", !!p.configure);
+    if (VISIONS.includes(p.vision)) root.setAttribute("data-vision", p.vision); else root.removeAttribute("data-vision");
   }
   function setPrefs(patch) {
     const p = Object.assign(prefs(), patch);

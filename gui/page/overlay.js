@@ -142,14 +142,16 @@
   // Called up by the shortcut: the field has the keyboard, and the
   // status line says where a send goes, read fresh.
   window.addEventListener("focus", () => { paste.focus(); loadState(); });
-  // Transparency: the intel dock's setting, as every intel window
-  // wears it.
-  function ovAlpha(p) {
+  // Transparency and colors: the intel dock's settings, as every intel
+  // window wears them.
+  function ovPrefs(p) {
     const a = p && typeof p.alpha === "number" ? p.alpha : 0.72;
     document.documentElement.style.setProperty("--alpha", String(Math.max(0.2, Math.min(0.98, a))));
+    const v = p && (p.vision === "redgreen" || p.vision === "blueyellow") ? p.vision : "";
+    if (v) document.documentElement.setAttribute("data-vision", v); else document.documentElement.removeAttribute("data-vision");
   }
-  try { ovAlpha(JSON.parse(localStorage.getItem("axon.intel.prefs") || "{}")); } catch (_) { ovAlpha(null); }
-  if ("BroadcastChannel" in window) new BroadcastChannel("axon-intel").addEventListener("message", (e) => { if (e.data && e.data.type === "prefs") ovAlpha(e.data.prefs); });
+  try { ovPrefs(JSON.parse(localStorage.getItem("axon.intel.prefs") || "{}")); } catch (_) { ovPrefs(null); }
+  if ("BroadcastChannel" in window) new BroadcastChannel("axon-intel").addEventListener("message", (e) => { if (e.data && e.data.type === "prefs") ovPrefs(e.data.prefs); });
   loadState();
   paste.focus();
 })();

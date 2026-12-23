@@ -98,7 +98,7 @@ Axon draws the site's intel workbench itself, as separate windows you open on th
 - **Report**: one report broken down: how many, what, where and how fresh, then the hulls on scan, the pilots, what changed since the report before, and the system's gates.
 - **Map**: the site's own map in a window. Every system with intel carries a ring and a label ("38 · 2m", "clear · 18m"), and a thread opened in any window moves the map to it. Click a system for its kills, camps and neighbors (one with intel opens its report too), right-click it to plan a route from, to or around it, and pick what the map colors by along the top. It opens again where you left it.
 - **Feed**: every report as it lands.
-- **Dock**: a slim bar with a button for each window, the overlay, the site panel and the quick options. Hover a button for its shortcut. The quick options set how see-through every window is, lock the windows in place, and choose whether they hide while EVE is minimized (on by default).
+- **Dock**: a slim bar with a button for each window, the overlay, the site panel and the quick options. Hover a button for its shortcut. The quick options set how see-through every window is, switch every window to colors a red-green or blue-yellow color-blind pilot can tell apart, lock the windows in place, and choose whether they hide while EVE is minimized (on by default).
 
 Move a window by its title strip and resize it from its edges or the corner grip; each one opens where you left it. Esc or **×** puts it away. The windows read the site through Axon's paired credential, so there is nothing to sign into. The site panel is a window of Axon's own showing the site itself; sign into the site there once, as in any browser.
 
