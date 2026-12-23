@@ -8,7 +8,7 @@
   color-scheme: normal;
   --ground: rgba(13, 14, 16, var(--alpha, 0.78));
   --rule: rgba(255, 255, 255, 0.08);
-  --select: color-mix(in srgb, var(--accent) 17%, transparent);
+  --select: rgba(255, 255, 255, 0.11);
   --faint: #757b83;
 }
 

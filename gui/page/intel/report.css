@@ -5,14 +5,17 @@
 .r-top { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; padding: 0.55rem 0.7rem 0; }
 .r-top .sys { font-size: 22px; }
 .r-top .age { flex: none; font-size: 19px; }
-.r-verdict { display: flex; flex-wrap: wrap; gap: 0.35rem 1.5rem; padding: 0.4rem 0.7rem 0.6rem; border-bottom: 1px solid var(--rule); }
+.r-verdict { display: flex; flex-wrap: wrap; gap: 0.45rem 1.1rem; align-items: baseline; padding: 0.4rem 0.7rem 0.6rem; border-bottom: 1px solid var(--rule); }
+.r-scan { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; align-items: baseline; }
+.r-scan .r-fig + .r-fig b { font-size: 19px; }
+.r-verdict > * + * { padding-left: 1.1rem; border-left: 1px solid var(--rule); }
 .r-fig { display: flex; align-items: baseline; gap: 0.35rem; }
 .r-fig b { color: var(--text-bright); font-size: 28px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .r-fig b.hostile { color: var(--hostile); }
 .r-fig span { color: var(--muted-2); font: 600 14px var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
 .r-line { padding: 0.5rem 0.7rem; color: var(--text-bright); border-bottom: 1px solid var(--rule); font-size: 15px; }
 .r-meta { margin: 0; padding: 0.7rem 0.7rem 0.9rem; color: var(--muted); font-size: 12.5px; }
-.r-gang { margin: 0.7rem 0.7rem 0; padding: 0.45rem 0.7rem; border-left: 3px solid var(--accent); background: var(--row-alt); }
+.r-gang { margin: 0.6rem 0.7rem 0.2rem; padding: 0.45rem 0.7rem; border-left: 3px solid var(--accent); background: var(--row-alt); }
 
 .r-table { width: 100%; border-collapse: collapse; }
 .r-table th { padding: 0.2rem 0.7rem; color: var(--muted); font: 600 12px var(--font-display); letter-spacing: 0.05em; text-transform: uppercase; text-align: left; border-bottom: 1px solid var(--rule); }
@@ -32,14 +35,22 @@
 .r-dot.unknown { background: var(--faint); }
 .r-pname { color: var(--text-bright); }
 .r-psub { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-gang .r-psub { white-space: normal; }
 .r-flags { margin-left: auto; display: flex; gap: 0.3rem; }
 .r-delta { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
 .r-delta:is(.added, .joined) { color: var(--hostile); }
 .r-delta.left { color: var(--clear); }
 
+/* Without room for one line of figures, hostiles and local share the
+   first and the ships on scan take the second. */
+@container report (max-width: 35rem) {
+  .r-verdict { gap: 0.4rem 1.4rem; }
+  .r-verdict > * + * { padding-left: 0; border-left: 0; }
+  .r-scan { order: 1; flex-basis: 100%; }
+}
+
 /* A narrow window keeps the hull and its counts. */
 @container report (max-width: 28rem) {
   .r-table .wide { display: none; }
-  .r-verdict { gap: 0.3rem 1rem; }
   .r-fig b { font-size: 24px; }
 }
